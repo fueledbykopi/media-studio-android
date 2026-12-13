@@ -18,11 +18,14 @@ class TimelineAndPresetsTest {
             name = "demo",
             tracks = listOf(Track("v1", "video", listOf(Clip("c1", "a.mp4")))),
         )
-        tl.snapshot()
-        val edited = tl.copy(name = "edited")
+        val edited = tl.withSnapshot { it.copy(name = "edited") }
         val restored = edited.undo()
         assertNotNull(restored)
         assertEquals("demo", restored!!.name)
+
+        val redone = restored.redo()
+        assertNotNull(redone)
+        assertEquals("edited", redone!!.name)
 
         val json = restored.toJson()
         val decoded = Timeline.fromJson(json)

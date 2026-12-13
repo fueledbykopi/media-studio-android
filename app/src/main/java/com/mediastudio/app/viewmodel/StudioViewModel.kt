@@ -401,9 +401,8 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
 
     fun timelineSnapshotAndUpdate(block: (Timeline) -> Timeline) {
         val cur = _uiState.value.timeline
-        cur.snapshot()
-        val next = block(cur)
-        _uiState.update { it.copy(timeline = next, canUndo = cur.canUndo(), canRedo = cur.canRedo()) }
+        val next = cur.withSnapshot(block)
+        _uiState.update { it.copy(timeline = next, canUndo = next.canUndo(), canRedo = next.canRedo()) }
     }
 
     fun timelineUndo() {

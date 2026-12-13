@@ -58,11 +58,11 @@ object FFmpegCommandBuilder {
         if (speed <= 0.0 || kotlin.math.abs(speed - 1.0) < 1e-4) return emptyList()
         val nodes = mutableListOf<String>()
         var rem = speed
-        while (rem > 2.0) {
+        while (rem >= 2.0 - 1e-4) {
             nodes += "atempo=2.0"
             rem /= 2.0
         }
-        while (rem < 0.5) {
+        while (rem <= 0.5 + 1e-4) {
             nodes += "atempo=0.5"
             rem /= 0.5
         }

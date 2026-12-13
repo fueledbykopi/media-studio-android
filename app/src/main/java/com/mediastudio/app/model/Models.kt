@@ -100,6 +100,14 @@ data class Timeline(
         redoStack.clear()
     }
 
+    fun withSnapshot(update: (Timeline) -> Timeline): Timeline {
+        val next = update(this)
+        next.undoStack.addAll(this.undoStack)
+        next.undoStack.addLast(prettyJson.encodeToString(this))
+        next.redoStack.clear()
+        return next
+    }
+
     fun canUndo(): Boolean = undoStack.isNotEmpty()
     fun canRedo(): Boolean = redoStack.isNotEmpty()
 
