@@ -11,9 +11,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Build
-import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.Queue
+import androidx.compose.material.icons.rounded.Lightbulb
+import androidx.compose.material.icons.rounded.MovieCreation
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,15 +24,16 @@ import androidx.compose.ui.Modifier
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.mediastudio.app.model.ToolId
 import com.mediastudio.app.ui.components.IosFloatingNavBar
 import com.mediastudio.app.ui.components.IosNavItem
+import com.mediastudio.app.ui.editor.EditorScreen
+import com.mediastudio.app.ui.screens.IdeasTeleprompterScreen
 import com.mediastudio.app.ui.screens.PresetsCloudScreen
+import com.mediastudio.app.ui.screens.ProjectsHomeScreen
 import com.mediastudio.app.ui.screens.QueueSettingsScreen
-import com.mediastudio.app.ui.screens.StudioHomeScreen
-import com.mediastudio.app.ui.screens.ToolWorkspaceScreen
-import com.mediastudio.app.ui.screens.ToolsScreen
 import com.mediastudio.app.ui.theme.AppleMediaStudioTheme
+import com.mediastudio.app.viewmodel.EditorViewModel
+import com.mediastudio.app.viewmodel.StudioUiState
 import com.mediastudio.app.viewmodel.StudioViewModel
 import java.io.File
 
@@ -62,71 +63,100 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun MediaStudioRootApp(
     onShareFile: (File) -> Unit,
-    viewModel: StudioViewModel = viewModel(),
+    editorVm: EditorViewModel = viewModel(),
+    legacyVm: StudioViewModel = viewModel(),
 ) {
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
-    var currentTab by remember { mutableStateOf("studio") }
-    var activeTool by remember { mutableStateOf<ToolId?>(null) }
+    val edState by editorVm.uiState.collectAsStateWithLifecycle()
+    val legState by legacyVm.uiState.collectAsStateWithLifecycle()
+    var currentTab by remember { mutableStateOf("projects") }
+    var pendingOverlayChroma by remember { mutableStateOf(false) }
 
-    val primaryPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-        if (uri != null) viewModel.importPrimaryMedia(uri)
+    val newProjectPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) editorVm.createProjectFromUri(uri)
     }
-    val secondaryPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-        if (uri != null) viewModel.importSecondaryMedia(uri)
+    val appendClipPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) editorVm.appendVideoClip(uri)
+    }
+    val audioPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) editorVm.addAudioFromUri(uri)
+    }
+    val overlayPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) editorVm.addOverlayFromUri(uri, chromaKey = pendingOverlayChroma)
+    }
+    val lutPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { _ ->
+        editorVm.setStatus("LUT selection ready")
     }
 
     val navItems = remember {
         listOf(
-            IosNavItem("studio", "Studio", Icons.Rounded.Home),
-            IosNavItem("tools", "Tools", Icons.Rounded.Build),
-            IosNavItem("presets", "Presets", Icons.Rounded.AutoAwesome),
-            IosNavItem("queue", "Queue", Icons.Rounded.Queue),
+            IosNavItem("projects", "Projects", Icons.Rounded.MovieCreation),
+            IosNavItem("ideas", "Ideas", Icons.Rounded.Lightbulb),
+            IosNavItem("templates", "Templates", Icons.Rounded.AutoAwesome),
+            IosNavItem("settings", "Settings", Icons.Rounded.Settings),
         )
     }
 
-    AppleMediaStudioTheme(themeMode = state.settings.themeMode) {
-        Box(modifier = Modifier.fillMaxSize()) {
-            val openTool = activeTool
-            if (openTool != null) {
-                ToolWorkspaceScreen(
-                    tool = openTool,
-                    state = state,
-                    viewModel = viewModel,
-                    onBack = { activeTool = null },
-                    onPickPrimary = { primaryPicker.launch("*/*") },
-                    onPickSecondary = { secondaryPicker.launch("*/*") },
-                )
-            } else {
+    AppleMediaStudioTheme(themeMode = edState.settings.themeMode) {
+        val openProject = edState.activeProject
+        if (openProject != null) {
+            EditorScreen(
+                project = openProject,
+                state = edState,
+                viewModel = editorVm,
+                onBack = { editorVm.closeProject() },
+                onAppendClip = { appendClipPicker.launch("video/*") },
+                onPickAudio = { audioPicker.launch("audio/*") },
+                onPickOverlay = { chroma ->
+                    pendingOverlayChroma = chroma
+                    overlayPicker.launch("*/*")
+                },
+                onPickLut = { lutPicker.launch("*/*") },
+            )
+        } else {
+            Box(modifier = Modifier.fillMaxSize()) {
                 when (currentTab) {
-                    "studio" -> StudioHomeScreen(
-                        state = state,
-                        onPickMedia = { primaryPicker.launch("*/*") },
-                        onToggleTheme = { viewModel.cycleLightDark() },
-                        onScrub = { viewModel.scrubTo(it) },
-                        onOpenTool = { activeTool = it },
-                        onApplyPreset = { viewModel.applyPreset(it) },
-                        onCancelRender = { viewModel.cancelActiveRender() },
-                        onDismissBanner = { viewModel.clearBanner() },
+                    "projects" -> ProjectsHomeScreen(
+                        state = edState,
+                        onNewProject = { newProjectPicker.launch("video/*") },
+                        onOpenProject = { editorVm.openProject(it) },
+                        onDeleteProject = { editorVm.deleteProject(it) },
+                        onOpenIdeas = { currentTab = "ideas" },
+                        onOpenTemplates = { currentTab = "templates" },
+                        onToggleTheme = { editorVm.cycleLightDark() },
+                        onDismissStatus = { editorVm.setStatus(null) },
                     )
-                    "tools" -> ToolsScreen(
-                        onOpenTool = { activeTool = it },
+                    "ideas" -> IdeasTeleprompterScreen(
+                        state = edState,
+                        onSaveIdea = { id, t, b, tag -> editorVm.saveIdea(id, t, b, tag) },
+                        onDeleteIdea = { editorVm.deleteIdea(it) },
                     )
-                    "presets" -> PresetsCloudScreen(
-                        state = state,
-                        onApplyPreset = { viewModel.applyPreset(it) },
+                    "templates" -> PresetsCloudScreen(
+                        state = StudioUiState(settings = edState.settings),
+                        onApplyPreset = { preset ->
+                            val first = edState.projects.firstOrNull()
+                            if (first != null) {
+                                editorVm.openProject(first)
+                                editorVm.applyColorPreset(preset)
+                            } else {
+                                newProjectPicker.launch("video/*")
+                            }
+                        },
                         onDispatchCloud = { mode, comp, ratio, theme, title, sub, eye, wm ->
-                            viewModel.dispatchCloudRemotion(mode, comp, ratio, theme, title, sub, eye, wm)
+                            editorVm.dispatchCloudRemotion(mode, comp, ratio, theme, title, sub, eye, wm)
                         },
                     )
-                    "queue" -> QueueSettingsScreen(
-                        state = state,
-                        viewModel = viewModel,
+                    "settings" -> QueueSettingsScreen(
+                        state = legState.copy(
+                            settings = edState.settings,
+                            recentOutputs = edState.recentOutputs,
+                            cacheFileCount = edState.cacheCount,
+                            cacheBytes = edState.cacheBytes,
+                        ),
+                        viewModel = legacyVm,
                         onShareFile = onShareFile,
                     )
                 }
-            }
 
-            if (activeTool == null) {
                 Box(modifier = Modifier.align(Alignment.BottomCenter)) {
                     IosFloatingNavBar(
                         items = navItems,

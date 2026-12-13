@@ -1,4 +1,6 @@
 -keep class com.arthenica.ffmpegkit.** { *; }
 -keep class com.arthenica.smartexception.** { *; }
 -keep class com.mediastudio.app.model.** { *; }
+-keep class androidx.media3.** { *; }
 -dontwarn com.arthenica.ffmpegkit.**
+-dontwarn androidx.media3.**

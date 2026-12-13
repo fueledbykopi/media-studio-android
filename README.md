@@ -1,20 +1,17 @@
-# Media Studio Android v4.0
+# Media Studio Android — CapCut & Instagram Edits Edition
 
 **made with love by Viee. instagram:@codingmom.ai**
 
-Native Android Jetpack Compose companion app for **Media Studio ULTIMATE**, featuring a clean, uncluttered **Apple iOS-inspired UI** with full **Light & Dark Mode** support and all **15 Modules** from the CLI edition.
+Full-featured, non-destructive mobile video editor built with **Jetpack Compose + Media3 ExoPlayer + FFmpegKit (16KB)** in a clean, uncluttered **Apple iOS Light & Dark Mode** interface.
 
-## Features
-- **Apple iOS Design (Light / Dark / System):** Crisp grouped cards, squircle icon badges, segmented controls, floating translucent bottom navigation bar, and zero visual clutter.
-- **All 15 Modules On-Device (FFmpegKit 16KB):**
-  - **Phase 1 (M1–M5):** Trim/Cut, Merge, Crop/Resize (`9:16`, `16:9`, `1:1`, `4:5` with `blur_bg`/`crop`/`pad`), Pitch-Corrected Speed, Rotate/Flip, Extract Audio (MP3/WAV/AAC), Mute, Volume/Fade, BGM Mixer, Image Watermark, Subtitle Burn-In, Color/Blur Filters, Auto Thumbnail, Format Converter (MP4/MKV/WebM/2-Pass GIF), Smart 2-Pass Compression.
-  - **Phase 2 (M6–M10):** Auto-Silence Cut, Whisper AI Captions (Groq/OpenAI), Scene Auto-Split, Smart Reframe, Xfade Transitions, Split Screen, PiP, 3D `.cube` LUT, Chroma Key, 2-Pass Vidstab Stabilization, Ken Burns, `-14 LUFS` Loudnorm, FFT Denoise, Auto-Duck BGM, Audio Visualizer, Metadata/Chapters, Strip EXIF/GPS, Reverse, Boomerang, HLS/DASH Streaming, Raw FFmpeg.
-  - **Phase 3 (M11–M15):** Multi-Track NLE & Keyframes + Proxy + Undo/Redo, Frame Scrubber & Audio Waveform Inspector, Kinetic Subtitles, Procedural Overlays, AI Viral Clipper, Safe-Zone Guide, Multi-Ratio Export Matrix, Segment Cache, Background Job Queue, SSH Offload Script Generator.
-- **18 Presets:** Includes **Vox Media**, **Johnny Harris**, **NYT Visual**, **Bloomberg Data**, **Kurzgesagt Cosmic**, **Apple Keynote**, **Netflix Docu**, **Creator Pro**, plus Shorts, Reels, TikTok, WhatsApp, YouTube, etc.
-- **Remotion v4 Cloud Render:** Trigger GitHub Actions `render.yml` directly from the **Presets & Cloud** tab across 13 themes & 4 compositions (`EditorialExplainer`, `StudioFrame`, `PromoCard`, `ThumbnailCard`).
-- **Downloads Visibility:** All rendered files are automatically published to `Download/MediaStudio/`.
+## Workflow (Just Like CapCut & Instagram Edits)
+1. **Projects Hub (`+ New Project`):** Pick a video to launch straight into the interactive multi-track timeline, or resume any saved project.
+2. **Ideas & Teleprompter:** Save hooks and video scripts as sticky notes and read them with the built-in auto-scrolling **Teleprompter**.
+3. **Interactive Multi-Track Timeline Editor:**
+   - **Live Media3 ExoPlayer Preview** with real-time WYSIWYG Text, Vox Yellow Highlighter, Progress Bar, Countdown, and TikTok/Reels/Shorts **Safe-Zone** overlay.
+   - **5 Dedicated Tracks:** Video (with `◇` xfade transitions & `+` append), Text/Auto-Captions, Overlay/PiP/Green Screen Cutout, Audio/Voiceover, and FX/Color.
+   - **Bottom Tool Dock:** `Edit` (Split at playhead, Speed 0.25x–4x + Pitch Lock, Rotate/Mirror, Reverse, Boomerang, Transitions), `Audio` (BGM, In-App Mic Voiceover Recorder, Voice Effects Deep/High/Robot/Radio, Auto-Duck, `-14 LUFS` Loudnorm, Denoise), `Text` (Pop Captions, Vox Yellow Highlighter, Lower-Third, Whisper AI Auto-Captions), `Overlay` (PiP, Green Screen Chroma Cutout, Spring Keyframes), `Effects` (35mm Grain, Retro VHS, Chromatic Glitch, Glow), `Filters` (18 Looks including Vox Media, Johnny Harris, NYT Visual, Bloomberg, Kurzgesagt, Apple Keynote, Netflix Docu, Creator Pro + `.cube` LUT + HSL), `Format` (`9:16`, `16:9`, `1:1`, `4:5`, `21:9`), `AI Pro` (Auto-Silence Jump-Cut, Strip EXIF/GPS).
+4. **Export Sheet:** 720p/1080p/2K/4K, 24/30/60fps, MP4/HEVC/WebM/GIF/MP3, Multi-Ratio Matrix (`9:16 + 16:9 + 1:1`), live FFmpeg Dry-Run inspection, auto-published to `Download/MediaStudio/`.
 
-## GitHub Actions APK Build
-Push to `main` (or trigger **Build Android APK** manually in Actions) to compile:
-- `MediaStudio-Android-debug.apk`
-- `MediaStudio-Android-release.apk`
+## GitHub Actions (Release APK Only)
+Workflow `.github/workflows/build-apk.yml` runs JVM unit tests and compiles **Release APK only** (`MediaStudio-Android-release`).
