@@ -1,6 +1,7 @@
 package com.mediastudio.app.model
 
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
@@ -89,7 +90,9 @@ data class Timeline(
     val tracks: List<Track> = emptyList(),
     val export: ExportProfile = ExportProfile(),
 ) {
+    @Transient
     private val undoStack = ArrayDeque<String>()
+    @Transient
     private val redoStack = ArrayDeque<String>()
 
     fun snapshot() {
