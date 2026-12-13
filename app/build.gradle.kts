@@ -83,7 +83,7 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.coil.compose)
     implementation(libs.okhttp)
-    implementation(libs.ffmpeg.kit.16kb)
+    implementation(libs.ffmpeg.kit)
 
     testImplementation(libs.junit)
     debugImplementation(libs.androidx.compose.ui.tooling)
